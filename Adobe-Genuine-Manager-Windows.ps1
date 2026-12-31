@@ -1,5 +1,5 @@
 # Windows PowerShell 5.1 or later. Run with: powershell -ExecutionPolicy Bypass -File .\Adobe-Genuine-Manager-Windows.ps1
-param([ValidateSet('menu','download','install','status','undo')][string]$Mode = 'menu')
+param([ValidateSet('menu','download','drive','install','status','undo')][string]$Mode = 'menu')
 $ErrorActionPreference = 'Stop'
 $root = Join-Path ${env:ProgramFiles(x86)} 'Common Files\Adobe'
 $client = Join-Path $root 'AdobeGCClient'
@@ -39,9 +39,18 @@ function Show-Status {
     return $true
 }
 if ($Mode -eq 'menu') {
-    Write-Host "1. Tai va mo bo cai Creative Cloud`n2. Chan Adobe Genuine Service`n3. Kiem tra AGS`n4. Go chan AGS`n0. Thoat"
+    Write-Host "1. Tai va mo bo cai Creative Cloud`n2. Chan Adobe Genuine Service`n3. Kiem tra AGS`n4. Go chan AGS`n5. Tai file tu Google Drive`n0. Thoat"
     $choice = Read-Host 'Chon'
-    switch ($choice) { '1' {$Mode='download'} '2' {$Mode='install'} '3' {$Mode='status'} '4' {$Mode='undo'} '0' {exit 0} default {throw 'Lua chon khong hop le.'} }
+    switch ($choice) { '1' {$Mode='download'} '2' {$Mode='install'} '3' {$Mode='status'} '4' {$Mode='undo'} '5' {$Mode='drive'} '0' {exit 0} default {throw 'Lua chon khong hop le.'} }
+}
+if ($Mode -eq 'drive') {
+    $driveUrl = Read-Host 'Dan link chia se Google Drive'
+    if ($driveUrl -notmatch '^https://drive\.google\.com/file/d/[A-Za-z0-9_-]+/view(\?[A-Za-z0-9_=&%-]*)?$') {
+        throw 'Link khong hop le. Hay dung link https://drive.google.com/file/d/.../view'
+    }
+    Write-Host 'Dang mo Google Drive. Dang nhap va xac nhan tai neu duoc yeu cau.'
+    Start-Process $driveUrl
+    exit 0
 }
 if ($Mode -eq 'download') {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12

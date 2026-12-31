@@ -6,7 +6,7 @@ export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 mode=${1:-}
 if [ -z "$mode" ]; then
     if [ ! -t 0 ]; then
-        echo "Cách dùng: bash $0 [download|install|status|undo]" >&2
+        echo "Cách dùng: bash $0 [download|drive|install|status|undo]" >&2
         exit 2
     fi
     printf '%s\n' '=== Adobe Genuine Manager ===' \
@@ -14,6 +14,7 @@ if [ -z "$mode" ]; then
         '2. Chặn Adobe Genuine Service' \
         '3. Kiểm tra trạng thái AGS' \
         '4. Gỡ quyền chặn AGS' \
+        '5. Tải file từ Google Drive' \
         '0. Thoát'
     read -r -p 'Chọn: ' choice
     case "$choice" in
@@ -21,11 +22,27 @@ if [ -z "$mode" ]; then
         2) mode=install ;;
         3) mode=status ;;
         4) mode=undo ;;
+        5) mode=drive ;;
         0) exit 0 ;;
         *) echo 'Lựa chọn không hợp lệ.' >&2; exit 2 ;;
     esac
 fi
-case "$mode" in download|install|status|undo) ;; *) echo "Cách dùng: bash $0 [download|install|status|undo]" >&2; exit 2 ;; esac
+case "$mode" in download|drive|install|status|undo) ;; *) echo "Cách dùng: bash $0 [download|drive|install|status|undo]" >&2; exit 2 ;; esac
+
+if [ "$mode" = drive ]; then
+    if [ "$(id -u)" -eq 0 ]; then
+        echo 'Hãy chạy mục Drive bằng tài khoản người dùng, không dùng sudo.' >&2
+        exit 1
+    fi
+    read -r -p 'Dán link chia sẻ Google Drive: ' drive_url
+    if [[ ! "$drive_url" =~ ^https://drive\.google\.com/file/d/[A-Za-z0-9_-]+/view([?][A-Za-z0-9_=&%-]*)?$ ]]; then
+        echo 'Link không hợp lệ. Hãy dùng link https://drive.google.com/file/d/.../view' >&2
+        exit 1
+    fi
+    echo 'Mở Google Drive; đăng nhập và xác nhận tải nếu Drive yêu cầu.'
+    /usr/bin/open "$drive_url"
+    exit 0
+fi
 
 if [ "$mode" = download ]; then
     if [ "$(id -u)" -eq 0 ]; then

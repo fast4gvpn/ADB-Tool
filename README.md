@@ -50,3 +50,7 @@ ACL không ngăn chắc chắn trình cài chạy quyền quản trị thay đ�
 ACL chặn AGS có thể ngăn trình cài xoá hoặc cập nhật AdobeGCClient. Adobe mô tả trường hợp này trong [hướng dẫn lỗi 11](https://helpx.adobe.com/download-install/apps/troubleshoot/error-codes-1-99/ags_error11.html). Không có bảo đảm rằng việc chặn AGS tương thích với mọi bản cài Creative Cloud.
 
 Chạy `sudo bash remove-adobe-genuine-macos.sh undo`, sau đó thử lại trình cài. Undo chỉ xoá thư mục chặn nếu thư mục trống; nếu có dữ liệu thì giữ lại. Adobe có thể cài lại AGS.
+
+## Tải file Google Drive
+
+Chọn mục 5, dán link chia sẻ dạng `https://drive.google.com/file/d/.../view`. Script mở trang Drive trong trình duyệt; bạn đăng nhập, xác nhận và chọn tải khi cần. File lớn có thể yêu cầu xác nhận riêng. Link được nhập lúc chạy, không lưu trong mã nguồn công khai. Script không tự giải nén hoặc chạy file tải về.
