@@ -1,4 +1,4 @@
-# Adobe Genuine Manager — Windows & macOS
+# Adobe Download Manager — Windows & macOS
 
 Dự án độc lập, không thuộc SkyMyMac. Script xử lý các đường dẫn Adobe Genuine Service đã biết trên macOS, không cố ý chặn các ứng dụng Adobe khác.
 
@@ -71,6 +71,6 @@ ACL chặn AGS có thể ngăn trình cài xoá hoặc cập nhật AdobeGCClien
 
 Chạy `sudo bash remove-adobe-genuine-macos.sh undo`, sau đó thử lại trình cài. Undo chỉ xoá thư mục chặn nếu thư mục trống; nếu có dữ liệu thì giữ lại. Adobe có thể cài lại AGS.
 
-## Tải file Google Drive
+## Tải app
 
-Chọn mục **5. Tải app**, sau đó chọn **1. Photoshop 2026** để mở link Drive được cấu hình sẵn, hoặc chọn **2** để nhập một link khác. Script mở trang Drive trong trình duyệt; bạn đăng nhập và bấm tải hoặc xác nhận file lớn khi Google yêu cầu. Link Photoshop được công khai trong mã nguồn. File là RAR do người dùng cung cấp, chưa xác minh nguồn, tính an toàn hoặc khả năng tương thích; script không tự giải nén hay chạy file.
+Chọn mục 5 để xem danh sách và chọn ứng dụng theo số. Các link Google Drive và GitHub được cấu hình sẵn trong mã nguồn công khai; quyền tải phụ thuộc vào cài đặt chia sẻ của từng file. Google Drive có thể yêu cầu đăng nhập hoặc xác nhận file lớn. Công cụ kích hoạt DMG chỉ hiển thị trên Mac; tên `x64` không đủ để xác nhận hệ điều hành tương thích. Các file do người dùng cung cấp chưa được xác minh nguồn gốc, an toàn hoặc khả năng tương thích; script không tự giải nén hay chạy chúng.

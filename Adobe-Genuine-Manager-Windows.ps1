@@ -39,23 +39,29 @@ function Show-Status {
     return $true
 }
 if ($Mode -eq 'menu') {
-    Write-Host "1. Tai va mo bo cai Creative Cloud`n2. Chan Adobe Genuine Service`n3. Kiem tra AGS`n4. Go chan AGS`n5. Tai app`n0. Thoat"
+    Write-Host "=== Adobe Download Manager ===`n1. Tai va mo bo cai Creative Cloud`n2. Chan Adobe Genuine Service`n3. Kiem tra AGS`n4. Go chan AGS`n5. Tai app`n0. Thoat"
     $choice = Read-Host 'Chon'
     switch ($choice) { '1' {$Mode='download'} '2' {$Mode='install'} '3' {$Mode='status'} '4' {$Mode='undo'} '5' {$Mode='drive'} '0' {exit 0} default {throw 'Lua chon khong hop le.'} }
 }
 if ($Mode -eq 'drive') {
-    Write-Host "=== Tai app ===`n1. Photoshop 2026 v27.8.0.13 (Google Drive, 6.1 GB)`n2. Nhap link Google Drive khac`n0. Thoat"
+    Write-Host "=== Tai app ===`n1. Photoshop 2026 v27.8.0.13`n2. After Effects 2026 v26.0.0.67 x64`n3. InDesign 2026 21.4.1.004 x64`n4. Illustrator 2026 v30.1.0.136 x64`n5. Media Encoder 2026 v26.0.0 x64`n6. Premiere Pro 2026 v26.3.0.93 x64`n7. Acrobat 2026 v26.3.22182 x64`n8. Lightroom Classic 2026 15.5.1 x64`n10. Nhap link Google Drive khac`n0. Thoat"
     $appChoice = Read-Host 'Chon app'
     switch ($appChoice) {
-        '1' { $driveUrl = 'https://drive.google.com/file/d/1pf1x6u-3oApWn_9gZSxAK3UxJt8nWF68/view?usp=drive_link' }
-        '2' { $driveUrl = Read-Host 'Dan link chia se Google Drive' }
+        '1' { $driveUrl = 'https://drive.google.com/uc?export=download&id=1pf1x6u-3oApWn_9gZSxAK3UxJt8nWF68' }
+        '2' { $driveUrl = 'https://drive.google.com/uc?export=download&id=1unqRTYQAnLi_0estDywQ6V858Lj3t6jN' }
+        '3' { $driveUrl = 'https://drive.google.com/uc?export=download&id=1BygvWDo4NoSzNN-FRDmZiR6K7IFpLw0q' }
+        '4' { $driveUrl = 'https://drive.google.com/uc?export=download&id=1chzfkV29dz_qA8NhPk1OoQSZcbLvgN2N' }
+        '5' { $driveUrl = 'https://drive.google.com/uc?export=download&id=1dlS0GHFtu0d5Vb94h-m7mGPXYc4FRibK' }
+        '6' { $driveUrl = 'https://drive.google.com/uc?export=download&id=1mZDkeLxCnpPas2GBv8MbMOcWuwnfYam9' }
+        '7' { $driveUrl = 'https://drive.google.com/uc?export=download&id=13XGD_T1Tl8JobFHtSaqYf392Z2tj7WeF' }
+        '8' { $driveUrl = 'https://drive.google.com/uc?export=download&id=1FpZisdzFse0IHFXXOdmLk2wrpApLCYA5' }
+        '10' {
+            $driveUrl = Read-Host 'Dan link chia se Google Drive'
+            if ($driveUrl -notmatch '^https://drive\.google\.com/file/d/[A-Za-z0-9_-]+/view(\?[A-Za-z0-9_=&%-]*)?$') { throw 'Link Google Drive khong hop le.' }
+        }
         '0' { exit 0 }
         default { throw 'Lua chon khong hop le.' }
     }
-    if ($driveUrl -notmatch '^https://drive\.google\.com/file/d/[A-Za-z0-9_-]+/view(\?[A-Za-z0-9_=&%-]*)?$') {
-        throw 'Link khong hop le. Hay dung link https://drive.google.com/file/d/.../view'
-    }
-    if ($appChoice -eq '1') { $driveUrl = 'https://drive.google.com/uc?export=download&id=1pf1x6u-3oApWn_9gZSxAK3UxJt8nWF68' }
     Write-Host 'Dang mo Google Drive. Dang nhap va xac nhan tai neu duoc yeu cau.'
     Start-Process $driveUrl
     exit 0

@@ -9,7 +9,7 @@ if [ -z "$mode" ]; then
         echo "Cách dùng: bash $0 [download|drive|install|status|undo]" >&2
         exit 2
     fi
-    printf '%s\n' '=== Adobe Genuine Manager ===' \
+    printf '%s\n' '=== Adobe Download Manager ===' \
         '1. Tải và mở bộ cài Creative Cloud' \
         '2. Chặn Adobe Genuine Service' \
         '3. Kiểm tra trạng thái AGS' \
@@ -34,21 +34,37 @@ if [ "$mode" = drive ]; then
         echo 'Hãy chạy mục Drive bằng tài khoản người dùng, không dùng sudo.' >&2
         exit 1
     fi
-    printf '%s\n' '=== Tải app ===' '1. Photoshop 2026 v27.8.0.13 (Google Drive, 6,1 GB)' '2. Nhập link Google Drive khác' '0. Quay lại'
+    printf '%s\n' '=== Tải app ===' \
+        '1. Photoshop 2026 v27.8.0.13' \
+        '2. After Effects 2026 v26.0.0.67 x64' \
+        '3. InDesign 2026 21.4.1.004 x64' \
+        '4. Illustrator 2026 v30.1.0.136 x64' \
+        '5. Media Encoder 2026 v26.0.0 x64' \
+        '6. Premiere Pro 2026 v26.3.0.93 x64' \
+        '7. Acrobat 2026 v26.3.22182 x64' \
+        '8. Lightroom Classic 2026 15.5.1 x64' \
+        '9. Adobe Activation Tool 1.2.9 (macOS DMG)' \
+        '10. Nhập link Google Drive khác' \
+        '0. Thoát'
     read -r -p 'Chọn app: ' app_choice
     case "$app_choice" in
-        1) drive_url='https://drive.google.com/file/d/1pf1x6u-3oApWn_9gZSxAK3UxJt8nWF68/view?usp=drive_link' ;;
-        2) read -r -p 'Dán link chia sẻ Google Drive: ' drive_url ;;
+        1) drive_url='https://drive.google.com/uc?export=download&id=1pf1x6u-3oApWn_9gZSxAK3UxJt8nWF68' ;;
+        2) drive_url='https://drive.google.com/uc?export=download&id=1unqRTYQAnLi_0estDywQ6V858Lj3t6jN' ;;
+        3) drive_url='https://drive.google.com/uc?export=download&id=1BygvWDo4NoSzNN-FRDmZiR6K7IFpLw0q' ;;
+        4) drive_url='https://drive.google.com/uc?export=download&id=1chzfkV29dz_qA8NhPk1OoQSZcbLvgN2N' ;;
+        5) drive_url='https://drive.google.com/uc?export=download&id=1dlS0GHFtu0d5Vb94h-m7mGPXYc4FRibK' ;;
+        6) drive_url='https://drive.google.com/uc?export=download&id=1mZDkeLxCnpPas2GBv8MbMOcWuwnfYam9' ;;
+        7) drive_url='https://drive.google.com/uc?export=download&id=13XGD_T1Tl8JobFHtSaqYf392Z2tj7WeF' ;;
+        8) drive_url='https://drive.google.com/uc?export=download&id=1FpZisdzFse0IHFXXOdmLk2wrpApLCYA5' ;;
+        9) echo 'Đang mở đường tải file do người dùng cung cấp.'; /usr/bin/open 'https://github.com/fast4gvpn/premium/raw/refs/heads/main/Adobe%20Activation%20Tool%201.2.9%20%5BMacKed%5D.dmg'; exit 0 ;;
+        10)
+            read -r -p 'Dán link chia sẻ Google Drive: ' drive_url
+            if [[ ! "$drive_url" =~ ^https://drive\.google\.com/file/d/[A-Za-z0-9_-]+/view([?][A-Za-z0-9_=&%-]*)?$ ]]; then
+                echo 'Link Google Drive không hợp lệ.' >&2; exit 1
+            fi ;;
         0) exit 0 ;;
         *) echo 'Lựa chọn không hợp lệ.' >&2; exit 2 ;;
     esac
-    if [[ ! "$drive_url" =~ ^https://drive\.google\.com/file/d/[A-Za-z0-9_-]+/view([?][A-Za-z0-9_=&%-]*)?$ ]]; then
-        echo 'Link không hợp lệ. Hãy dùng link https://drive.google.com/file/d/.../view' >&2
-        exit 1
-    fi
-    if [ "$app_choice" = 1 ]; then
-        drive_url='https://drive.google.com/uc?export=download&id=1pf1x6u-3oApWn_9gZSxAK3UxJt8nWF68'
-    fi
     echo 'Mở Google Drive; đăng nhập và xác nhận tải nếu Drive yêu cầu.'
     /usr/bin/open "$drive_url"
     exit 0
