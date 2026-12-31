@@ -8,6 +8,12 @@ Dự án độc lập, không thuộc SkyMyMac. Script xử lý các đường d
 sudo bash remove-adobe-genuine-macos.sh install
 ```
 
+Sau khi khởi động lại, kiểm tra trạng thái (chỉ đọc):
+
+```bash
+sudo bash remove-adobe-genuine-macos.sh status
+```
+
 Để gỡ quyền hạn chế do script tạo:
 
 ```bash

@@ -4,11 +4,11 @@ set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 
 if [ "$(id -u)" -ne 0 ]; then
-    echo "Chạy bằng: sudo bash $0 [install|undo]" >&2
+    echo "Chạy bằng: sudo bash $0 [install|status|undo]" >&2
     exit 1
 fi
 mode=${1:-install}
-case "$mode" in install|undo) ;; *) echo "Cách dùng: sudo bash $0 [install|undo]" >&2; exit 2 ;; esac
+case "$mode" in install|status|undo) ;; *) echo "Cách dùng: sudo bash $0 [install|status|undo]" >&2; exit 2 ;; esac
 hosts=/etc/hosts
 client='/Library/Application Support/Adobe/AdobeGCClient'
 parent='/Library/Application Support/Adobe'
@@ -16,6 +16,56 @@ marker="$parent/.skymac-ags-block"
 acl='everyone deny add_file,add_subdirectory,delete,delete_child,writeattr,writeextattr'
 begin='# BEGIN SKYMAC ADOBE GENUINE BLOCK'
 end='# END SKYMAC ADOBE GENUINE BLOCK'
+
+if [ "$mode" = status ]; then
+    issues=0
+    echo '=== Kiểm tra Adobe Genuine Service ==='
+    for plist in \
+        /Library/LaunchAgents/com.adobe.AdobeGCInvoker-1.0.plist \
+        /Library/LaunchAgents/com.adobe.AGSService.plist \
+        /Library/LaunchDaemons/com.adobe.agsservice.plist \
+        /Library/LaunchDaemons/com.adobe.AGService.plist; do
+        if [ -e "$plist" ] || [ -L "$plist" ]; then
+            echo "CẦN KIỂM TRA: còn tệp khởi chạy: $plist"
+            issues=1
+        fi
+    done
+    running=$(/bin/ps -axo pid=,comm= | /usr/bin/awk '$2 ~ /(^|\/)(AdobeGCClient|AGSService|AGMService|Adobe_Genuine_Software_Integrity_Service)$/ { print }')
+    if [ -n "$running" ]; then
+        echo 'CẦN KIỂM TRA: phát hiện tiến trình có tên AGS:'
+        printf '%s\n' "$running"
+        issues=1
+    else
+        echo 'Không thấy tiến trình AGS theo tên đã biết.'
+    fi
+    for label in Adobe_Genuine_Software_Integrity_Service com.adobe.agsservice com.adobe.AGService; do
+        if /bin/launchctl print "system/$label" >/dev/null 2>&1; then
+            echo "CẦN KIỂM TRA: launchd còn đăng ký: $label"
+            issues=1
+        fi
+    done
+    if [ -f "$marker" ] && [ ! -L "$marker" ] && [ -d "$client" ] && [ ! -L "$client" ]; then
+        perms=$(/usr/bin/stat -f '%u %Lp' "$client")
+        acl_text=$(/bin/ls -lde "$client")
+        if [ "$perms" = '0 0' ] && printf '%s\n' "$acl_text" | /usr/bin/grep -q 'deny.*add_file.*delete'; then
+            echo 'Có thư mục chặn do script tạo; chủ sở hữu root, mode 000 và ACL từ chối ghi được nhận diện.'
+        else
+            echo 'CẦN KIỂM TRA: quyền thư mục chặn không như dự kiến.'
+            issues=1
+        fi
+    else
+        echo 'CẦN KIỂM TRA: không tìm thấy thư mục hoặc dấu đánh dấu chặn do script tạo.'
+        issues=1
+    fi
+    echo 'Kết quả chỉ phản ánh tên và đường dẫn đã biết; trình cài có quyền quản trị vẫn có thể cài lại.'
+    if [ "$issues" -eq 0 ]; then
+        echo 'OK: không phát hiện AGS đang chạy hoặc tệp khởi chạy đã biết; quyền chặn hiện diện.'
+    else
+        echo 'Có mục cần kiểm tra; vui lòng gửi kết quả này để được hỗ trợ.'
+        exit 1
+    fi
+    exit 0
+fi
 
 [ -f "$hosts" ] && [ ! -L "$hosts" ] || { echo 'Tệp hosts không hợp lệ.' >&2; exit 1; }
 mkdir -p "$parent"
@@ -91,4 +141,6 @@ else
     failed=1
 fi
 [ "$failed" -eq 0 ] || { echo 'Có bước thất bại; kiểm tra thông báo.' >&2; exit 1; }
-echo 'Đã xử lý. Tiến trình cài đặt có quyền quản trị vẫn có thể thay đổi ACL hoặc cài lại dịch vụ.'
+echo 'Đã xử lý. Đang kiểm tra trạng thái hiện tại:'
+/bin/bash "$0" status
+echo 'Sau khi khởi động lại, chạy lại script với tham số status để kiểm tra.'
