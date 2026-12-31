@@ -3,10 +3,10 @@
 Chạy trong thư mục bạn có quyền ghi, trên macOS hoặc Windows 10/11 có sẵn `curl` và `tar`:
 
 ```text
-mkdir ADBTool && curl -fLsS https://raw.githubusercontent.com/fast4gvpn/ADB-Tool/main/run.tar -o ADBTool/run.tar && tar -xf ADBTool/run.tar -C ADBTool && "./ADBTool/run.cmd"
+curl -fLsS https://raw.githubusercontent.com/fast4gvpn/ADB-Tool/main/run.tar -o adb-tool-download.tar && tar -xf adb-tool-download.tar && "./ADBTool/run.cmd"
 ```
 
-Lệnh tạo thư mục `ADBTool` mới và dừng nếu thư mục đã tồn tại, nhằm tránh ghi đè tệp. Để chạy lại bộ đã tải, dùng `"./ADBTool/run.cmd"` từ thư mục ban đầu. Để tải bản mới, đổi tên hoặc xóa thư mục cũ trước. Kiểm tra mã nguồn và nội dung `run.tar` trước khi chạy; các chức năng thay đổi hệ thống có thể yêu cầu quyền quản trị.
+Mỗi lần chạy, lệnh tải bản mới và cập nhật các tệp của công cụ trong thư mục `ADBTool` tại thư mục hiện tại. Tệp tải xuống `adb-tool-download.tar` cũng nằm tại đó; các tệp trùng tên sẽ bị ghi đè. Chạy trong thư mục bạn có quyền ghi. Kiểm tra mã nguồn và nội dung `run.tar` trước khi chạy; các chức năng thay đổi hệ thống có thể yêu cầu quyền quản trị.
 
 # Adobe Download Manager — Windows & macOS
 
