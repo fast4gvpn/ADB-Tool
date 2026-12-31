@@ -2,6 +2,16 @@
 
 Dự án độc lập, không thuộc SkyMyMac. Script xử lý các đường dẫn Adobe Genuine Service đã biết trên macOS, không cố ý chặn các ứng dụng Adobe khác.
 
+## Một lệnh chung cho macOS và Windows
+
+Mở **Terminal** trên macOS hoặc **Git Bash** trên Windows, rồi chạy:
+
+```bash
+curl -fLsS https://raw.githubusercontent.com/fast4gvpn/Adobe-Genuine-Manager/main/launcher.sh -o "$HOME/agm-launcher.sh" && bash "$HOME/agm-launcher.sh"
+```
+
+Windows cần cài Git for Windows để có Git Bash; Command Prompt không chạy được cú pháp Bash này. Để dùng chức năng AGS trên Windows, mở Git Bash bằng **Run as administrator**. Bộ khởi chạy kiểm tra hệ điều hành và SHA-256 của script con trước khi chạy. Phiên bản script con được ghim vào bản cụ thể; khi cập nhật menu cần cập nhật launcher.
+
 ## Windows 10/11
 
 Mở PowerShell và chạy:
