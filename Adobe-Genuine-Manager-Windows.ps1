@@ -1,5 +1,5 @@
 # Windows PowerShell 5.1 or later. Run with: powershell -ExecutionPolicy Bypass -File .\Adobe-Genuine-Manager-Windows.ps1
-param([ValidateSet('menu','download','drive','install','status','undo')][string]$Mode = 'menu')
+param([ValidateSet('menu','download','drive','cleaner','install','status','undo')][string]$Mode = 'menu')
 $ErrorActionPreference = 'Stop'
 $root = Join-Path ${env:ProgramFiles(x86)} 'Common Files\Adobe'
 $client = Join-Path $root 'AdobeGCClient'
@@ -39,9 +39,15 @@ function Show-Status {
     return $true
 }
 if ($Mode -eq 'menu') {
-    Write-Host "=== Adobe Download Manager ===`n1. Tai va mo bo cai Creative Cloud`n2. Chan Adobe Genuine Service`n3. Kiem tra AGS`n4. Go chan AGS`n5. Tai app`n0. Thoat"
+    Write-Host "=== Adobe Download Manager ===`n1. Tai va mo bo cai Creative Cloud`n2. Chan Adobe Genuine Service`n3. Kiem tra AGS`n4. Go chan AGS`n5. Tai app`n6. Adobe Creative Cloud Cleaner`n0. Thoat"
     $choice = Read-Host 'Chon'
-    switch ($choice) { '1' {$Mode='download'} '2' {$Mode='install'} '3' {$Mode='status'} '4' {$Mode='undo'} '5' {$Mode='drive'} '0' {exit 0} default {throw 'Lua chon khong hop le.'} }
+    switch ($choice) { '1' {$Mode='download'} '2' {$Mode='install'} '3' {$Mode='status'} '4' {$Mode='undo'} '5' {$Mode='drive'} '6' {$Mode='cleaner'} '0' {exit 0} default {throw 'Lua chon khong hop le.'} }
+}
+if ($Mode -eq 'cleaner') {
+    Write-Host 'Mo tai Adobe Creative Cloud Cleaner chinh thuc cho Windows.'
+    Write-Host 'Cong cu co the go ung dung va cau hinh Adobe. Hay sao luu va kiem tra ky lua chon.'
+    Start-Process 'https://swupmf.adobe.com/webfeed/CleanerTool/win/AdobeCreativeCloudCleanerTool.exe'
+    exit 0
 }
 if ($Mode -eq 'drive') {
     Write-Host "=== Tai app ===`n1. Photoshop 2026 v27.8.0.13`n2. After Effects 2026 v26.0.0.67 x64`n3. InDesign 2026 21.4.1.004 x64`n4. Illustrator 2026 v30.1.0.136 x64`n5. Media Encoder 2026 v26.0.0 x64`n6. Premiere Pro 2026 v26.3.0.93 x64`n7. Acrobat 2026 v26.3.22182 x64`n8. Lightroom Classic 2026 15.5.1 x64`n10. Nhap link Google Drive khac`n0. Thoat"

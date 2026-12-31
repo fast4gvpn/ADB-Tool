@@ -6,7 +6,7 @@ export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 mode=${1:-}
 if [ -z "$mode" ]; then
     if [ ! -t 0 ]; then
-        echo "Cách dùng: bash $0 [download|drive|install|status|undo]" >&2
+        echo "Cách dùng: bash $0 [download|drive|cleaner|install|status|undo]" >&2
         exit 2
     fi
     printf '%s\n' '=== Adobe Download Manager ===' \
@@ -15,6 +15,7 @@ if [ -z "$mode" ]; then
         '3. Kiểm tra trạng thái AGS' \
         '4. Gỡ quyền chặn AGS' \
         '5. Tải app' \
+        '6. Adobe Creative Cloud Cleaner' \
         '0. Thoát'
     read -r -p 'Chọn: ' choice
     case "$choice" in
@@ -23,11 +24,23 @@ if [ -z "$mode" ]; then
         3) mode=status ;;
         4) mode=undo ;;
         5) mode=drive ;;
+        6) mode=cleaner ;;
         0) exit 0 ;;
         *) echo 'Lựa chọn không hợp lệ.' >&2; exit 2 ;;
     esac
 fi
-case "$mode" in download|drive|install|status|undo) ;; *) echo "Cách dùng: bash $0 [download|drive|install|status|undo]" >&2; exit 2 ;; esac
+case "$mode" in download|drive|cleaner|install|status|undo) ;; *) echo "Cách dùng: bash $0 [download|drive|cleaner|install|status|undo]" >&2; exit 2 ;; esac
+
+if [ "$mode" = cleaner ]; then
+    if [ "$(id -u)" -eq 0 ]; then
+        echo 'Hãy chạy mục Cleaner bằng tài khoản người dùng, không dùng sudo.' >&2
+        exit 1
+    fi
+    echo 'Mở trang tải Adobe Creative Cloud Cleaner chính thức cho macOS.'
+    echo 'Công cụ có thể gỡ ứng dụng và cấu hình Adobe: hãy sao lưu và xem kỹ lựa chọn.'
+    /usr/bin/open 'https://swupmf.adobe.com/webfeed/CleanerTool/mac/AdobeCreativeCloudCleanerTool.dmg'
+    exit 0
+fi
 
 if [ "$mode" = drive ]; then
     if [ "$(id -u)" -eq 0 ]; then
