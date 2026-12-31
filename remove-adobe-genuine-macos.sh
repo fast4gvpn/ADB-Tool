@@ -57,8 +57,8 @@ for plist in \
     /Library/LaunchDaemons/com.adobe.AGService.plist; do
     [ -f "$plist" ] && [ ! -L "$plist" ] || continue
     label=$(/usr/libexec/PlistBuddy -c 'Print :Label' "$plist" 2>/dev/null || true)
-    case "$label" in
-        com.adobe.AdobeGCInvoker-1.0|com.adobe.AGSService|com.adobe.agsservice|com.adobe.AGService) ;;
+    case "$plist:$label" in
+        /Library/LaunchAgents/com.adobe.AdobeGCInvoker-1.0.plist:com.adobe.AdobeGCInvoker-1.0|/Library/LaunchAgents/com.adobe.AGSService.plist:com.adobe.AGSService|/Library/LaunchDaemons/com.adobe.agsservice.plist:com.adobe.agsservice|/Library/LaunchDaemons/com.adobe.agsservice.plist:Adobe_Genuine_Software_Integrity_Service|/Library/LaunchDaemons/com.adobe.AGService.plist:com.adobe.AGService) ;;
         *) echo "Bỏ qua plist có Label không khớp: $plist" >&2; failed=1; continue ;;
     esac
     case "$plist" in
