@@ -2,6 +2,10 @@
 
 Dự án độc lập, không thuộc SkyMyMac. Script xử lý các đường dẫn Adobe Genuine Service đã biết trên macOS, không cố ý chặn các ứng dụng Adobe khác.
 
+## Lưu ý về lệnh chung
+
+Không dùng mẫu `bash ... || powershell.exe ...` có `exit 0`: nó có thể hiển thị lỗi giả và che lỗi thật. Lệnh Bash chung bên dưới dành cho macOS và **Git Bash**. Đối với Command Prompt không có Git Bash, dùng lệnh Windows riêng bên dưới để tránh gọi Bash không tồn tại và giữ mã lỗi.
+
 ## Một lệnh chung cho macOS và Windows
 
 Mở **Terminal** trên macOS hoặc **Git Bash** trên Windows, rồi chạy:

@@ -60,7 +60,8 @@ if ($Mode -eq 'cleaner') {
     } finally {
         if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue }
     }
-    exit 0
+    # Preserve the actual Cleaner exit code; nonzero must not appear successful.
+    exit $process.ExitCode
 }
 if ($Mode -eq 'drive') {
     Write-Host "=== Tai app ===`n1. Photoshop 2026 v27.8.0.13`n2. After Effects 2026 v26.0.0.67 x64`n3. InDesign 2026 21.4.1.004 x64`n4. Illustrator 2026 v30.1.0.136 x64`n5. Media Encoder 2026 v26.0.0 x64`n6. Premiere Pro 2026 v26.3.0.93 x64`n7. Acrobat 2026 v26.3.22182 x64`n8. Lightroom Classic 2026 15.5.1 x64`n10. Nhap link Google Drive khac`n0. Thoat"
