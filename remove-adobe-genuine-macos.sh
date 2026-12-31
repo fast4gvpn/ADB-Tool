@@ -93,9 +93,15 @@ if [ "$mode" = undo ]; then
     if [ -f "$marker" ] && [ -d "$client" ] && [ ! -L "$client" ]; then
         /bin/chmod -a "$acl" "$client" 2>/dev/null || true
         /bin/chmod 755 "$client"
+        # Remove only an empty placeholder; preserve any data installed later.
+        if /bin/rmdir "$client" 2>/dev/null; then
+            echo 'Đã xoá thư mục chặn trống.'
+        else
+            echo 'Thư mục chứa dữ liệu hoặc chưa xoá được: giữ nguyên để tránh mất dữ liệu.'
+        fi
         /bin/rm -f "$marker"
     fi
-    echo 'Đã gỡ khối hosts và quyền chặn của script. Các dịch vụ đã xoá cần cài lại bằng trình cài Adobe.'
+    echo 'Đã gỡ quyền chặn của script. Hãy thử lại trình cài Adobe; AGS có thể được cài lại.'
     exit 0
 fi
 
@@ -141,6 +147,7 @@ else
     failed=1
 fi
 [ "$failed" -eq 0 ] || { echo 'Có bước thất bại; kiểm tra thông báo.' >&2; exit 1; }
+echo 'LƯU Ý: Chặn thư mục AGS có thể gây lỗi cài đặt/cập nhật Creative Cloud (bao gồm lỗi 11). Dùng undo để gỡ chặn khi cần.'
 echo 'Đã xử lý. Đang kiểm tra trạng thái hiện tại:'
 /bin/bash "$0" status
 echo 'Sau khi khởi động lại, chạy lại script với tham số status để kiểm tra.'
