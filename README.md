@@ -53,4 +53,4 @@ Chạy `sudo bash remove-adobe-genuine-macos.sh undo`, sau đó thử lại trì
 
 ## Tải file Google Drive
 
-Chọn mục 5, dán link chia sẻ dạng `https://drive.google.com/file/d/.../view`. Script mở trang Drive trong trình duyệt; bạn đăng nhập, xác nhận và chọn tải khi cần. File lớn có thể yêu cầu xác nhận riêng. Link được nhập lúc chạy, không lưu trong mã nguồn công khai. Script không tự giải nén hoặc chạy file tải về.
+Chọn mục **5. Tải app**, sau đó chọn **1. Photoshop 2026** để mở link Drive được cấu hình sẵn, hoặc chọn **2** để nhập một link khác. Script mở trang Drive trong trình duyệt; bạn đăng nhập và bấm tải hoặc xác nhận file lớn khi Google yêu cầu. Link Photoshop được công khai trong mã nguồn. File là RAR do người dùng cung cấp, chưa xác minh nguồn, tính an toàn hoặc khả năng tương thích; script không tự giải nén hay chạy file.

@@ -39,15 +39,23 @@ function Show-Status {
     return $true
 }
 if ($Mode -eq 'menu') {
-    Write-Host "1. Tai va mo bo cai Creative Cloud`n2. Chan Adobe Genuine Service`n3. Kiem tra AGS`n4. Go chan AGS`n5. Tai file tu Google Drive`n0. Thoat"
+    Write-Host "1. Tai va mo bo cai Creative Cloud`n2. Chan Adobe Genuine Service`n3. Kiem tra AGS`n4. Go chan AGS`n5. Tai app`n0. Thoat"
     $choice = Read-Host 'Chon'
     switch ($choice) { '1' {$Mode='download'} '2' {$Mode='install'} '3' {$Mode='status'} '4' {$Mode='undo'} '5' {$Mode='drive'} '0' {exit 0} default {throw 'Lua chon khong hop le.'} }
 }
 if ($Mode -eq 'drive') {
-    $driveUrl = Read-Host 'Dan link chia se Google Drive'
+    Write-Host "=== Tai app ===`n1. Photoshop 2026 v27.8.0.13 (Google Drive, 6.1 GB)`n2. Nhap link Google Drive khac`n0. Thoat"
+    $appChoice = Read-Host 'Chon app'
+    switch ($appChoice) {
+        '1' { $driveUrl = 'https://drive.google.com/file/d/1pf1x6u-3oApWn_9gZSxAK3UxJt8nWF68/view?usp=drive_link' }
+        '2' { $driveUrl = Read-Host 'Dan link chia se Google Drive' }
+        '0' { exit 0 }
+        default { throw 'Lua chon khong hop le.' }
+    }
     if ($driveUrl -notmatch '^https://drive\.google\.com/file/d/[A-Za-z0-9_-]+/view(\?[A-Za-z0-9_=&%-]*)?$') {
         throw 'Link khong hop le. Hay dung link https://drive.google.com/file/d/.../view'
     }
+    if ($appChoice -eq '1') { $driveUrl = 'https://drive.google.com/uc?export=download&id=1pf1x6u-3oApWn_9gZSxAK3UxJt8nWF68' }
     Write-Host 'Dang mo Google Drive. Dang nhap va xac nhan tai neu duoc yeu cau.'
     Start-Process $driveUrl
     exit 0

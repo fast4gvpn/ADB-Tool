@@ -14,7 +14,7 @@ if [ -z "$mode" ]; then
         '2. Chặn Adobe Genuine Service' \
         '3. Kiểm tra trạng thái AGS' \
         '4. Gỡ quyền chặn AGS' \
-        '5. Tải file từ Google Drive' \
+        '5. Tải app' \
         '0. Thoát'
     read -r -p 'Chọn: ' choice
     case "$choice" in
@@ -34,10 +34,20 @@ if [ "$mode" = drive ]; then
         echo 'Hãy chạy mục Drive bằng tài khoản người dùng, không dùng sudo.' >&2
         exit 1
     fi
-    read -r -p 'Dán link chia sẻ Google Drive: ' drive_url
+    printf '%s\n' '=== Tải app ===' '1. Photoshop 2026 v27.8.0.13 (Google Drive, 6,1 GB)' '2. Nhập link Google Drive khác' '0. Quay lại'
+    read -r -p 'Chọn app: ' app_choice
+    case "$app_choice" in
+        1) drive_url='https://drive.google.com/file/d/1pf1x6u-3oApWn_9gZSxAK3UxJt8nWF68/view?usp=drive_link' ;;
+        2) read -r -p 'Dán link chia sẻ Google Drive: ' drive_url ;;
+        0) exit 0 ;;
+        *) echo 'Lựa chọn không hợp lệ.' >&2; exit 2 ;;
+    esac
     if [[ ! "$drive_url" =~ ^https://drive\.google\.com/file/d/[A-Za-z0-9_-]+/view([?][A-Za-z0-9_=&%-]*)?$ ]]; then
         echo 'Link không hợp lệ. Hãy dùng link https://drive.google.com/file/d/.../view' >&2
         exit 1
+    fi
+    if [ "$app_choice" = 1 ]; then
+        drive_url='https://drive.google.com/uc?export=download&id=1pf1x6u-3oApWn_9gZSxAK3UxJt8nWF68'
     fi
     echo 'Mở Google Drive; đăng nhập và xác nhận tải nếu Drive yêu cầu.'
     /usr/bin/open "$drive_url"
