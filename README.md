@@ -1,3 +1,13 @@
+## Một lệnh cho macOS Terminal và Windows CMD
+
+Chạy trong thư mục bạn có quyền ghi, trên macOS hoặc Windows 10/11 có sẵn `curl` và `tar`:
+
+```text
+mkdir ADBTool && curl -fLsS https://raw.githubusercontent.com/fast4gvpn/ADB-Tool/main/run.tar -o ADBTool/run.tar && tar -xf ADBTool/run.tar -C ADBTool && "./ADBTool/run.cmd"
+```
+
+Lệnh tạo thư mục `ADBTool` mới và dừng nếu thư mục đã tồn tại, nhằm tránh ghi đè tệp. Để chạy lại bộ đã tải, dùng `"./ADBTool/run.cmd"` từ thư mục ban đầu. Để tải bản mới, đổi tên hoặc xóa thư mục cũ trước. Kiểm tra mã nguồn và nội dung `run.tar` trước khi chạy; các chức năng thay đổi hệ thống có thể yêu cầu quyền quản trị.
+
 # Adobe Download Manager — Windows & macOS
 
 Dự án độc lập, không thuộc SkyMyMac. Script xử lý các đường dẫn Adobe Genuine Service đã biết trên macOS, không cố ý chặn các ứng dụng Adobe khác.
@@ -11,7 +21,7 @@ Không dùng mẫu `bash ... || powershell.exe ...` có `exit 0`: nó có thể 
 Mở **Terminal** trên macOS hoặc **Git Bash** trên Windows, rồi chạy:
 
 ```bash
-curl -fLsS https://raw.githubusercontent.com/fast4gvpn/Adobe-Genuine-Manager/main/launcher.sh -o "$HOME/agm-launcher.sh" && bash "$HOME/agm-launcher.sh"
+curl -fLsS https://raw.githubusercontent.com/fast4gvpn/ADB-Tool/main/launcher.sh -o "$HOME/agm-launcher.sh" && bash "$HOME/agm-launcher.sh"
 ```
 
 Windows cần cài Git for Windows để có Git Bash; Command Prompt không chạy được cú pháp Bash này. Để dùng chức năng AGS trên Windows, mở Git Bash bằng **Run as administrator**. Bộ khởi chạy kiểm tra hệ điều hành và SHA-256 của script con trước khi chạy. Phiên bản script con được ghim vào bản cụ thể; khi cập nhật menu cần cập nhật launcher.
@@ -21,7 +31,7 @@ Windows cần cài Git for Windows để có Git Bash; Command Prompt không ch�
 Mở **Command Prompt** (chọn Run as administrator nếu sử dụng mục AGS), dán một dòng:
 
 ```cmd
-curl -fLsS https://raw.githubusercontent.com/fast4gvpn/Adobe-Genuine-Manager/main/windows-launcher.cmd -o "%TEMP%\agm-launcher.cmd" && call "%TEMP%\agm-launcher.cmd"
+curl -fLsS https://raw.githubusercontent.com/fast4gvpn/ADB-Tool/main/windows-launcher.cmd -o "%TEMP%\agm-launcher.cmd" && call "%TEMP%\agm-launcher.cmd"
 ```
 
 Lệnh dùng Windows PowerShell có sẵn, không cần Git Bash. Bộ khởi chạy kiểm tra SHA-256 của script menu. Chưa kiểm thử trực tiếp trên Windows.
@@ -31,7 +41,7 @@ Lệnh dùng Windows PowerShell có sẵn, không cần Git Bash. Bộ khởi ch
 Mở PowerShell và chạy:
 
 ```powershell
-Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/fast4gvpn/Adobe-Genuine-Manager/main/Adobe-Genuine-Manager-Windows.ps1' -OutFile "$env:USERPROFILE\Downloads\Adobe-Genuine-Manager-Windows.ps1"
+Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/fast4gvpn/ADB-Tool/main/Adobe-Genuine-Manager-Windows.ps1' -OutFile "$env:USERPROFILE\Downloads\Adobe-Genuine-Manager-Windows.ps1"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Adobe-Genuine-Manager-Windows.ps1"
 ```
 

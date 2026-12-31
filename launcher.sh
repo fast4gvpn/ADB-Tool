@@ -2,7 +2,7 @@
 # Cross-platform launcher: macOS Terminal or Windows Git Bash.
 set -euo pipefail
 revision='53ccfc2'
-base="https://raw.githubusercontent.com/fast4gvpn/Adobe-Genuine-Manager/$revision"
+base="https://raw.githubusercontent.com/fast4gvpn/ADB-Tool/$revision"
 system=$(uname -s)
 case "$system" in
     Darwin) name='remove-adobe-genuine-macos.sh'; expected='5734023cefdd50f6219f1bcd3af331f8a780722b320fd645bc226d2d6d0bcc5b' ;;
