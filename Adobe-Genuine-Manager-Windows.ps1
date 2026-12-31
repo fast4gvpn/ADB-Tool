@@ -1,0 +1,100 @@
+# Windows PowerShell 5.1 or later. Run with: powershell -ExecutionPolicy Bypass -File .\Adobe-Genuine-Manager-Windows.ps1
+param([ValidateSet('menu','download','install','status','undo')][string]$Mode = 'menu')
+$ErrorActionPreference = 'Stop'
+$root = Join-Path ${env:ProgramFiles(x86)} 'Common Files\Adobe'
+$client = Join-Path $root 'AdobeGCClient'
+$marker = Join-Path $root '.skymac-ags-block'
+$serviceNames = @('AGMService', 'AGSService')
+$taskName = 'AdobeGCInvoker-1.0'
+$everyone = New-Object System.Security.Principal.SecurityIdentifier('S-1-1-0')
+$rights = [System.Security.AccessControl.FileSystemRights]::Write -bor [System.Security.AccessControl.FileSystemRights]::Delete -bor [System.Security.AccessControl.FileSystemRights]::DeleteSubdirectoriesAndFiles
+$inheritance = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit
+$denyRule = New-Object System.Security.AccessControl.FileSystemAccessRule($everyone, $rights, $inheritance, [System.Security.AccessControl.PropagationFlags]::None, [System.Security.AccessControl.AccessControlType]::Deny)
+function Require-Admin {
+    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+    if (-not (New-Object Security.Principal.WindowsPrincipal($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        throw 'Hay mo PowerShell bang Run as administrator roi chay lai.'
+    }
+}
+function Remove-OwnRule {
+    if ((Test-Path -LiteralPath $marker) -and (Test-Path -LiteralPath $client)) {
+        $acl = Get-Acl -LiteralPath $client
+        $null = $acl.RemoveAccessRuleSpecific($denyRule)
+        Set-Acl -LiteralPath $client -AclObject $acl
+    }
+}
+function Show-Status {
+    $issues = @()
+    foreach ($name in $serviceNames) { if (Get-Service -Name $name -ErrorAction SilentlyContinue) { $issues += "Con service: $name" } }
+    if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) { $issues += "Con task: $taskName" }
+    foreach ($name in @('AdobeGCClient','AGMService','AGSService')) { if (Get-Process -Name $name -ErrorAction SilentlyContinue) { $issues += "Con tien trinh: $name" } }
+    if ((Test-Path -LiteralPath $marker) -and (Test-Path -LiteralPath $client)) {
+        $acl = Get-Acl -LiteralPath $client
+        $matching = $acl.Access | Where-Object { $_.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value -eq 'S-1-1-0' -and $_.AccessControlType -eq 'Deny' -and (($_.FileSystemRights -band $rights) -eq $rights) }
+        if (-not $matching) { $issues += 'Khong tim thay ACL chan nhu du kien.' }
+    } else { $issues += 'Khong tim thay thu muc va dau danh dau chan.' }
+    if ($issues.Count) { $issues | ForEach-Object { Write-Host "CAN KIEM TRA: $_" }; return $false }
+    Write-Host 'OK: Khong phat hien AGS theo ten da biet, ACL chan hien dien.'
+    Write-Host 'Trinh cai co quyen quan tri van co the thay doi ACL hoac cai lai AGS.'
+    return $true
+}
+if ($Mode -eq 'menu') {
+    Write-Host "1. Tai va mo bo cai Creative Cloud`n2. Chan Adobe Genuine Service`n3. Kiem tra AGS`n4. Go chan AGS`n0. Thoat"
+    $choice = Read-Host 'Chon'
+    switch ($choice) { '1' {$Mode='download'} '2' {$Mode='install'} '3' {$Mode='status'} '4' {$Mode='undo'} '0' {exit 0} default {throw 'Lua chon khong hop le.'} }
+}
+if ($Mode -eq 'download') {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $url = 'https://ccmdls.adobe.com/AdobeProducts/KCCC/1/win32/CreativeCloudSet-Up.exe'
+    $dest = Join-Path ([Environment]::GetFolderPath('UserProfile')) ('Downloads\CreativeCloudSet-Up-' + [guid]::NewGuid().ToString() + '.exe')
+    try {
+        Invoke-WebRequest -Uri $url -OutFile $dest -UseBasicParsing
+        $sig = Get-AuthenticodeSignature -FilePath $dest
+        if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Adobe') { throw 'Khong xac minh duoc chu ky Adobe. Khong mo file.' }
+        Write-Host "Da tai: $dest"
+        Start-Process -FilePath $dest
+        Write-Host 'Hay dang nhap va lam theo huong dan cua Adobe de hoan tat cai dat.'
+    } catch {
+        if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Force }
+        throw
+    }
+    exit 0
+}
+Require-Admin
+if ($Mode -eq 'status') { if (Show-Status) { exit 0 } else { exit 1 } }
+if ($Mode -eq 'undo') {
+    Remove-OwnRule
+    if (Test-Path -LiteralPath $marker) { Remove-Item -LiteralPath $marker -Force }
+    if ((Test-Path -LiteralPath $client) -and -not (Get-ChildItem -LiteralPath $client -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $client -Force }
+    Write-Host 'Da go ACL do script tao. Neu can, cai lai AGS bang trinh cai Adobe.'
+    exit 0
+}
+Write-Host 'Canh bao: chan AGS co the lam Creative Cloud cai dat/cap nhat that bai. Khong dam bao chan vinh vien.'
+foreach ($name in $serviceNames) {
+    $service = Get-Service -Name $name -ErrorAction SilentlyContinue
+    if ($service) {
+        Stop-Service -Name $name -Force -ErrorAction Stop
+        & sc.exe delete $name | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Khong xoa duoc service: $name" }
+    }
+}
+if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
+    Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction Stop
+}
+foreach ($name in @('AdobeGCClient','AGMService','AGSService')) {
+    Get-Process -Name $name -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction Stop
+}
+New-Item -ItemType Directory -Path $root -Force | Out-Null
+Remove-OwnRule
+if (Test-Path -LiteralPath $client) {
+    $item = Get-Item -LiteralPath $client -Force
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Tu choi thu muc AGS la lien ket.' }
+    Remove-Item -LiteralPath $client -Recurse -Force
+}
+New-Item -ItemType Directory -Path $client -Force | Out-Null
+New-Item -ItemType File -Path $marker -Force | Out-Null
+$acl = Get-Acl -LiteralPath $client
+$acl.AddAccessRule($denyRule)
+Set-Acl -LiteralPath $client -AclObject $acl
+if (-not (Show-Status)) { exit 1 }
+Write-Host 'Sau khi khoi dong lai, chay lai script va chon 3 de kiem tra.'

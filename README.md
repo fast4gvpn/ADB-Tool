@@ -1,8 +1,21 @@
-# Adobe Genuine Manager — macOS
+# Adobe Genuine Manager — Windows & macOS
 
 Dự án độc lập, không thuộc SkyMyMac. Script xử lý các đường dẫn Adobe Genuine Service đã biết trên macOS, không cố ý chặn các ứng dụng Adobe khác.
 
-## Sử dụng
+## Windows 10/11
+
+Mở PowerShell và chạy:
+
+```powershell
+Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/fast4gvpn/Adobe-Genuine-Manager/main/Adobe-Genuine-Manager-Windows.ps1' -OutFile "$env:USERPROFILE\Downloads\Adobe-Genuine-Manager-Windows.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Adobe-Genuine-Manager-Windows.ps1"
+```
+
+Chọn 1 để tải và mở trình cài Creative Cloud chính thức. Đối với lựa chọn 2, 3 hoặc 4, mở PowerShell bằng **Run as administrator** trước khi chạy lệnh thứ hai. Lựa chọn 2 chỉ nhắm vào tên service, task, tiến trình và đường dẫn AGS được liệt kê trong script. Lựa chọn 4 gỡ ACL do script tạo; dịch vụ đã xoá không được khôi phục tự động.
+
+**Windows chưa được kiểm thử thực tế.** ACL có thể gây lỗi cài/cập nhật Creative Cloud; không thể bảo đảm ngăn AGS cài lại nếu trình cài có quyền quản trị. Nếu gặp lỗi, chọn 4 để gỡ chặn rồi thử lại trình cài Adobe.
+
+## macOS
 
 Chạy menu bằng tài khoản người dùng (không thêm sudo):
 
