@@ -4,9 +4,17 @@ Dự án độc lập, không thuộc SkyMyMac. Script xử lý các đường d
 
 ## Sử dụng
 
+Chạy menu bằng tài khoản người dùng (không thêm sudo):
+
 ```bash
-sudo bash remove-adobe-genuine-macos.sh install
+bash remove-adobe-genuine-macos.sh
 ```
+
+- Chọn **1** để tải và mở DMG Creative Cloud chính thức. Mở ứng dụng Install trong DMG và hoàn tất theo hướng dẫn Adobe; bước này không tự cài im lặng.
+- Chọn **2** để xử lý Adobe Genuine Service; macOS sẽ yêu cầu mật khẩu quản trị nếu cần.
+- Chọn **3** để kiểm tra AGS, hoặc **4** để hoàn tác chặn.
+
+Có thể gọi trực tiếp `bash remove-adobe-genuine-macos.sh download`, `install`, `status` hoặc `undo`. Tải trực tiếp hỗ trợ Apple Silicon và Intel chạy macOS 15 trở lên; Intel chạy macOS cũ hơn sẽ mở trang tải chính thức của Adobe.
 
 Sau khi khởi động lại, kiểm tra trạng thái (chỉ đọc):
 

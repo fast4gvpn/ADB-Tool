@@ -3,12 +3,67 @@
 set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 
-if [ "$(id -u)" -ne 0 ]; then
-    echo "Chạy bằng: sudo bash $0 [install|status|undo]" >&2
-    exit 1
+mode=${1:-}
+if [ -z "$mode" ]; then
+    if [ ! -t 0 ]; then
+        echo "Cách dùng: bash $0 [download|install|status|undo]" >&2
+        exit 2
+    fi
+    printf '%s\n' '=== Adobe Genuine Manager ===' \
+        '1. Tải và mở bộ cài Creative Cloud' \
+        '2. Chặn Adobe Genuine Service' \
+        '3. Kiểm tra trạng thái AGS' \
+        '4. Gỡ quyền chặn AGS' \
+        '0. Thoát'
+    read -r -p 'Chọn: ' choice
+    case "$choice" in
+        1) mode=download ;;
+        2) mode=install ;;
+        3) mode=status ;;
+        4) mode=undo ;;
+        0) exit 0 ;;
+        *) echo 'Lựa chọn không hợp lệ.' >&2; exit 2 ;;
+    esac
 fi
-mode=${1:-install}
-case "$mode" in install|status|undo) ;; *) echo "Cách dùng: sudo bash $0 [install|status|undo]" >&2; exit 2 ;; esac
+case "$mode" in download|install|status|undo) ;; *) echo "Cách dùng: bash $0 [download|install|status|undo]" >&2; exit 2 ;; esac
+
+if [ "$mode" = download ]; then
+    if [ "$(id -u)" -eq 0 ]; then
+        echo "Hãy chạy lựa chọn tải bằng tài khoản người dùng, không dùng sudo: bash $0 download" >&2
+        exit 1
+    fi
+    arch=$(/usr/bin/uname -m)
+    major=$(/usr/bin/sw_vers -productVersion | /usr/bin/cut -d. -f1)
+    base='https://ccmdls.adobe.com/AdobeProducts/StandaloneBuilds/ACCC/ESD/6.11.1/1.9'
+    case "$arch" in
+        arm64) url="$base/macarm64/ACCCx6_11_1_1_9.dmg" ;;
+        x86_64)
+            if [ "$major" -lt 15 ]; then
+                echo 'Hãy chọn đúng phiên bản macOS tại trang tải chính thức của Adobe.'
+                /usr/bin/open 'https://helpx.adobe.com/download-install/apps/download-install-apps/creative-cloud-apps/download-creative-cloud-desktop-app-using-direct-links.html'
+                exit 0
+            fi
+            url="$base/osx10/ACCCx6_11_1_1_9.dmg" ;;
+        *) echo "Kiến trúc không hỗ trợ: $arch" >&2; exit 1 ;;
+    esac
+    downloads="$HOME/Downloads"
+    [ -d "$downloads" ] || { echo 'Không tìm thấy thư mục Downloads.' >&2; exit 1; }
+    tmp=$(/usr/bin/mktemp "$downloads/.creative-cloud-download.XXXXXXXX")
+    trap '/bin/rm -f "$tmp"' EXIT
+    echo 'Đang tải bộ cài chính thức từ Adobe...'
+    /usr/bin/curl --fail --location --retry 2 --connect-timeout 20 --output "$tmp" "$url"
+    /usr/bin/hdiutil verify "$tmp" >/dev/null || { echo 'Không xác minh được file DMG.' >&2; exit 1; }
+    dest="$downloads/CreativeCloud-$(/usr/bin/uuidgen).dmg"
+    /bin/mv -n "$tmp" "$dest"
+    trap - EXIT
+    echo "Đã tải: $dest"
+    /usr/bin/open "$dest"
+    echo 'Hãy mở Install trong ổ đĩa vừa hiện, đăng nhập nếu được yêu cầu và làm theo hướng dẫn.'
+    exit 0
+fi
+if [ "$(id -u)" -ne 0 ]; then
+    exec /usr/bin/sudo /bin/bash "$0" "$mode"
+fi
 hosts=/etc/hosts
 client='/Library/Application Support/Adobe/AdobeGCClient'
 parent='/Library/Application Support/Adobe'
