@@ -77,4 +77,4 @@ Chọn mục 5 để xem danh sách và chọn ứng dụng theo số. Các link
 
 ## Adobe Creative Cloud Cleaner
 
-Chọn **6** trong menu để mở link tải công cụ chính thức phù hợp với Windows hoặc macOS. Sau khi tải, tự mở công cụ và chọn ứng dụng cần dọn theo [hướng dẫn Adobe](https://helpx.adobe.com/download-install/apps/troubleshoot/download-failure/cc-cleaner-tool-installation-problems.html). Hãy sao lưu và xem kỹ danh sách: công cụ có thể xoá ứng dụng và cấu hình Adobe. Menu không tự thực hiện xoá.
+Chọn **6** trong menu để tải trực tiếp từ Adobe, xác minh chữ ký và mở Adobe Creative Cloud Cleaner phù hợp với Windows hoặc macOS. Tự chọn ứng dụng cần dọn theo [hướng dẫn Adobe](https://helpx.adobe.com/download-install/apps/troubleshoot/download-failure/cc-cleaner-tool-installation-problems.html). Hãy sao lưu và xem kỹ danh sách: công cụ có thể xoá ứng dụng và cấu hình Adobe. Menu không tự thực hiện xoá; công cụ có thể yêu cầu quyền quản trị.

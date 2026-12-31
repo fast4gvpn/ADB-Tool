@@ -36,9 +36,36 @@ if [ "$mode" = cleaner ]; then
         echo 'Hãy chạy mục Cleaner bằng tài khoản người dùng, không dùng sudo.' >&2
         exit 1
     fi
-    echo 'Mở trang tải Adobe Creative Cloud Cleaner chính thức cho macOS.'
+    echo 'Đang tải Adobe Creative Cloud Cleaner chính thức cho macOS...'
     echo 'Công cụ có thể gỡ ứng dụng và cấu hình Adobe: hãy sao lưu và xem kỹ lựa chọn.'
-    /usr/bin/open 'https://swupmf.adobe.com/webfeed/CleanerTool/mac/AdobeCreativeCloudCleanerTool.dmg'
+    cleaner_dir=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/adobe-cleaner.XXXXXXXX")
+    cleaner_mount="$cleaner_dir/mount"
+    cleaner_dmg="$cleaner_dir/AdobeCreativeCloudCleanerTool.dmg"
+    cleaner_mounted=0
+    cleanup_cleaner() {
+        if [ "$cleaner_mounted" -eq 1 ]; then
+            if ! /usr/bin/hdiutil detach "$cleaner_mount" -quiet; then
+                echo "Không tháo được DMG; giữ file tại: $cleaner_dir" >&2
+                return
+            fi
+        fi
+        /bin/rm -rf "$cleaner_dir"
+    }
+    trap cleanup_cleaner EXIT
+    /usr/bin/curl --fail --location --retry 2 --connect-timeout 20 \
+        'https://swupmf.adobe.com/webfeed/CleanerTool/mac/AdobeCreativeCloudCleanerTool.dmg' -o "$cleaner_dmg"
+    /usr/bin/hdiutil verify "$cleaner_dmg" >/dev/null
+    /bin/mkdir "$cleaner_mount"
+    /usr/bin/hdiutil attach -readonly -nobrowse -mountpoint "$cleaner_mount" "$cleaner_dmg" >/dev/null
+    cleaner_mounted=1
+    cleaner_app="$cleaner_mount/Adobe Creative Cloud Cleaner Tool.app"
+    [ -d "$cleaner_app" ] && [ ! -L "$cleaner_app" ] || { echo 'Không tìm thấy ứng dụng Cleaner trong DMG.' >&2; exit 1; }
+    /usr/bin/codesign --verify --deep --strict -R '=anchor apple generic and certificate leaf[subject.OU] = "JQ525L2MZD" and identifier "com.Adobe.Installers.AdobeCreativeCloudCleanerTool"' "$cleaner_app" || {
+        echo 'Không xác minh được chữ ký Adobe của Cleaner; đã dừng.' >&2; exit 1;
+    }
+    echo 'Đã xác minh chữ ký Adobe. Đang mở Cleaner; hãy tự chọn thao tác trong công cụ.'
+    /usr/bin/open -n -W "$cleaner_app"
+    echo 'Đã đóng Cleaner.'
     exit 0
 fi
 

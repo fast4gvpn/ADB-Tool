@@ -44,9 +44,22 @@ if ($Mode -eq 'menu') {
     switch ($choice) { '1' {$Mode='download'} '2' {$Mode='install'} '3' {$Mode='status'} '4' {$Mode='undo'} '5' {$Mode='drive'} '6' {$Mode='cleaner'} '0' {exit 0} default {throw 'Lua chon khong hop le.'} }
 }
 if ($Mode -eq 'cleaner') {
-    Write-Host 'Mo tai Adobe Creative Cloud Cleaner chinh thuc cho Windows.'
+    Write-Host 'Dang tai Adobe Creative Cloud Cleaner chinh thuc cho Windows...'
     Write-Host 'Cong cu co the go ung dung va cau hinh Adobe. Hay sao luu va kiem tra ky lua chon.'
-    Start-Process 'https://swupmf.adobe.com/webfeed/CleanerTool/win/AdobeCreativeCloudCleanerTool.exe'
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $dest = Join-Path $env:TEMP ('AdobeCreativeCloudCleanerTool-' + [guid]::NewGuid().ToString() + '.exe')
+    try {
+        Invoke-WebRequest -Uri 'https://swupmf.adobe.com/webfeed/CleanerTool/win/AdobeCreativeCloudCleanerTool.exe' -OutFile $dest -UseBasicParsing
+        $sig = Get-AuthenticodeSignature -FilePath $dest
+        if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(?i)\bAdobe\b') {
+            throw 'Khong xac minh duoc chu ky Adobe. Da dung.'
+        }
+        Write-Host 'Da xac minh chu ky Adobe. Hay tu chon thao tac trong Cleaner.'
+        $process = Start-Process -FilePath $dest -Verb RunAs -Wait -PassThru
+        Write-Host "Cleaner da dong (ma thoat: $($process.ExitCode))."
+    } finally {
+        if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue }
+    }
     exit 0
 }
 if ($Mode -eq 'drive') {
