@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Cross-platform launcher: macOS Terminal or Windows Git Bash.
 set -euo pipefail
-revision='976e99b'
+revision='072c87c'
 base="https://raw.githubusercontent.com/fast4gvpn/Adobe-Genuine-Manager/$revision"
 system=$(uname -s)
 case "$system" in
-    Darwin) name='remove-adobe-genuine-macos.sh'; expected='97b466f18a26b12b1f7669d223429171e0334f430e4c283ad63860f72c193dc0' ;;
-    MINGW*|MSYS*) name='Adobe-Genuine-Manager-Windows.ps1'; expected='7102d1f97a8d912c5fc55a59d0a5e4a7724aef58f220efb6432d6ca30fed24fe' ;;
+    Darwin) name='remove-adobe-genuine-macos.sh'; expected='f240b04493c1412a8643097ae668cd511deabc89c8cbf062f5363762b7d83693' ;;
+    MINGW*|MSYS*) name='Adobe-Genuine-Manager-Windows.ps1'; expected='965c337978bc42e317385007109d4103dd4e1141e9d69c541b8920c056206e13' ;;
     *) echo "Hệ điều hành không hỗ trợ: $system. Trên Windows hãy dùng Git Bash." >&2; exit 1 ;;
 esac
 command -v curl >/dev/null || { echo 'Cần cài curl.' >&2; exit 1; }
